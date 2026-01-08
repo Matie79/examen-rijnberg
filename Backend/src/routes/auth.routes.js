@@ -22,11 +22,11 @@ router.post("/login", async (req, res, next) => {
             { expiresIn: '8h' }
         );
 
-        await pool.query(
-            'INSERT INTO audit_log (user_id, action, entity) VALUES (?, ?, ?)', [user.id, 'LOGIN', 'user']
-        );
+        // await pool.query(
+        //     'INSERT INTO audit_log (user_id, action, entity) VALUES (?, ?, ?)', [user.id, 'LOGIN', 'user']
+        // );
 
-        res.json({ token, user: { id: user.id, name: user.name, role: user.role } });
+        res.json({ token, name: user.name, user: { id: user.id, name: user.name, role: user.role } });
     } catch (err) {
         next(err);
     }   

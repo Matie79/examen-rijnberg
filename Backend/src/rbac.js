@@ -1,8 +1,8 @@
 function requireRole(...roles) {
     return (req, res, next) => {
-        if (!req.user || !roles.includes(req.user.role)) {
-            return res.status(403).json({ message: 'Forbidden' });
-        }
+        const role = req.user?.role;
+        if (!role) return res.status(401).json({ error: 'No auth' });
+        if (!roles.includes(role)) return res.status(403).json({ message: 'Forbidden' });
         next();
     };
 }

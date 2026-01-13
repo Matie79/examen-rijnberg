@@ -1,15 +1,25 @@
 const jwt = require('jsonwebtoken');
 
-function authRequired(req, res, next) {
-    const header = req.headers.authorization || '';
-    const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-    if (!token) return res.status(401).json({ error: 'no token' });
-    try {
-        req.user =jwt.verify(token, process.env.JWT_SECRET);
-        return next();
-    } catch (err) {
-        return res.status(401).json({ error: 'invalid token' });
-    }
-}
+const authenticateToken = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  
+  if (!token) return res.sendStatus(401);
+  
+  jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+    if (err) return res.sendStatus(403);
+    req.user = user;
+    next();
+  });
+};
 
-module.exports = { authRequired };
+const requireRole = (...roles) => {
+  return (req, res, next) => {
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Geen toegang' });
+    }
+    next();
+  };
+};
+
+module.exports = { authenticateToken, requireRole };
